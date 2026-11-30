@@ -7,7 +7,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.moseley-dev.gomarketi",
+      "bundleIdentifier": "com.wojalo.app",
       "config": {
         "googleMapsApiKey": "AIzaSyD19FDbBgohT6OLpB21MkyGGa6RWrpkTn4"
       }
@@ -22,16 +22,12 @@
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
-        "android.permission.RECORD_AUDIO",
         "android.permission.MODIFY_AUDIO_SETTINGS"
       ],
-      "package": "com.moseleydev.gomarketi"
+      "package": "com.wojalo.app"
     },
     "extra": {
-      "apiUrl": "http://192.168.43.121:8080",
+      "apiUrl": "https://api.wojalo.com",
       "eas": {
         "projectId": "078981bd-5813-4f08-849d-e71871dcd6f4"
       }
