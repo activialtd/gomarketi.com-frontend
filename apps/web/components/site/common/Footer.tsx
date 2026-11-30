@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mark } from "../brand/Mark";
+import { MarkBadge } from "../brand/Mark";
 
 const COLUMNS = [
   {
@@ -36,7 +36,7 @@ export function Footer() {
     <footer className="bg-ink text-white">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
         <div>
-          <Mark className="w-11 text-lime" title="Wojalo" />
+          <MarkBadge className="w-11" />
           <p className="mt-5 max-w-xs text-lg leading-snug font-bold text-white font-[family-name:var(--font-display)]">
             Your market, without the trip.
           </p>
