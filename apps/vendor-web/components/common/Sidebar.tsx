@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Settings, ChevronDown, HelpCircle, LogOut, ShieldCheck } from "lucide-react";
 import { ROUTES } from "@/lib/config/routes";
-import { cn, Mark } from "@wojalo/ui";
+import { cn, MarkBadge } from "@wojalo/ui";
 import { NAV, NavItem } from "@/lib/config/sidebar";
 import { useAuthStore, type StaffRole } from "@/store/useAuthStore";
 import { useOfferCounts } from "@/lib/swr/hooks";
@@ -105,11 +105,10 @@ export function Sidebar({ isOpen, onClose, onSignOut }: SidebarProps) {
             style={{ background: staffRole ? "rgba(124,58,237,0.3)" : "rgba(255,255,255,0.12)" }}
           >
             {/* Staff keep the shield, which says whose session this is. A vendor
-                gets the Wojalo symbol — monochrome, because the brand orange
-                disappears against this sidebar. */}
+                gets the Wojalo basket. */}
             {staffRole
               ? <ShieldCheck className="w-[17px] h-[17px]" style={{ color: "#c4b5fd" }} />
-              : <Mark className="h-[18px] w-auto text-white" title="Wojalo" monochrome />}
+              : <MarkBadge className="w-8" />}
           </div>
           <div>
             <p className="text-[15px] font-extrabold tracking-tight text-white leading-none">

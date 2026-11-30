@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { IconClose, IconMenu } from "../Icons";
-import { Mark } from "../brand/Mark";
+import { MarkBadge } from "../brand/Mark";
 
 /**
  * The logo sits in the middle, with the navigation split around it. On the
@@ -150,12 +150,7 @@ export function Navbar() {
             aria-label="Wojalo home"
             className={`group flex items-center justify-center rounded-lg px-3 ${focusRing}`}
           >
-            <Mark
-              className={[
-                "w-9 transition-all duration-300 group-hover:scale-105 sm:w-10",
-                overHero ? "text-lime" : "text-primary",
-              ].join(" ")}
-            />
+            <MarkBadge className="w-9 transition-all duration-300 group-hover:scale-105 sm:w-10" />
             <span className="sr-only">Wojalo</span>
           </Link>
 
@@ -198,7 +193,7 @@ export function Navbar() {
           className="fixed inset-0 z-50 flex flex-col bg-ink px-6 py-6 md:hidden"
         >
           <div className="flex items-center justify-between">
-            <Mark className="w-10 text-lime" />
+            <MarkBadge className="w-10" />
             <button
               type="button"
               onClick={() => setOpen(false)}
