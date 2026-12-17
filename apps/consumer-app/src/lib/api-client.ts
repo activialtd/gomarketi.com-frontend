@@ -95,6 +95,60 @@ async function storeTokens(resp: AuthResp) {
   }
 }
 
+// Every call goes through fetchWithTimeout: a request that hangs (a dead
+// mobile connection, a stalled proxy) fails after REQUEST_TIMEOUT_MS
+// instead of leaving a spinner up forever.
+const REQUEST_TIMEOUT_MS = 20000;
+
+export class NetworkError extends Error {
+  constructor(message = "network") {
+    super(message);
+  }
+}
+
+async function fetchWithTimeout(url: string, init: RequestInit = {}): Promise<Response> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } catch {
+    throw new NetworkError();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+// A proxy error page is HTML, not JSON; parse defensively so the caller
+// sees an ApiError with the status rather than a JSON SyntaxError.
+function parseBody(text: string): any {
+  if (!text) return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return {};
+  }
+}
+
+/** Plain words for any error a screen catches, for showing to a shopper. */
+export function friendlyError(err: unknown): { title: string; message: string; offline: boolean } {
+  if (err instanceof NetworkError) {
+    return { title: "You\u2019re offline", message: "Check your data or Wi-Fi and try again.", offline: true };
+  }
+  if (err instanceof ApiError) {
+    if (err.status >= 500) {
+      return { title: "Woja is having a moment", message: "Our servers didn\u2019t answer. Please try again shortly.", offline: false };
+    }
+    if (err.status === 404) {
+      return { title: "Not found", message: "This may have been removed by the vendor.", offline: false };
+    }
+    if (err.message && err.message !== "something went wrong") {
+      const m = err.message;
+      return { title: "Something went wrong", message: m.charAt(0).toUpperCase() + m.slice(1), offline: false };
+    }
+  }
+  return { title: "Something went wrong", message: "Please try again.", offline: false };
+}
+
 async function clearTokens() {
   await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
   await SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY);
@@ -103,7 +157,7 @@ async function clearTokens() {
 // request performs a single HTTP call against the API, unauthenticated.
 // Used for auth endpoints, which never need a Bearer token.
 async function request<T>(path: string, body?: unknown): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, {
+  const res = await fetchWithTimeout(`${API_URL}${path}`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -115,7 +169,7 @@ async function request<T>(path: string, body?: unknown): Promise<T> {
   if (res.status === 204) return undefined as T;
 
   const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
+  const data = parseBody(text);
 
   if (!res.ok) {
     throw new ApiError(
@@ -164,7 +218,7 @@ export async function authorizedRequest<T>(
   init: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const call = async (token: string | null) => {
-    const res = await fetch(`${API_URL}${path}`, {
+    const res = await fetchWithTimeout(`${API_URL}${path}`, {
       method: init.method ?? "GET",
       headers: {
         "Content-Type": "application/json",
@@ -186,7 +240,7 @@ export async function authorizedRequest<T>(
 
   if (res.status === 204) return undefined as T;
   const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
+  const data = parseBody(text);
   if (!res.ok) {
     throw new ApiError(
       res.status,
@@ -324,11 +378,11 @@ async function getPublic<T>(
       ([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`,
     )
     .join("&");
-  const res = await fetch(`${API_URL}${path}${qs ? `?${qs}` : ""}`, {
+  const res = await fetchWithTimeout(`${API_URL}${path}${qs ? `?${qs}` : ""}`, {
     headers: { "X-Client-Platform": "mobile" },
   });
   const text = await res.text();
-  const data = text ? JSON.parse(text) : undefined;
+  const data = parseBody(text);
   if (!res.ok) {
     throw new ApiError(res.status, data?.error ?? "something went wrong");
   }
@@ -598,7 +652,7 @@ export type CheckoutStoreOrder = {
 
 // OrderStatus mirrors the backend's real lifecycle (see
 // services/orders/internal/dto/orders.go) — a vendor delivers to the
-// Wojalo hub (at_hub), Wojalo dispatches the consolidated batch
+// Woja hub (at_hub), Woja dispatches the consolidated batch
 // (shipped), the buyer confirms receipt (delivered). An order the buyer is
 // collecting gets ready_for_collection in place of shipped: it is waiting on
 // a counter, not on a bike. "awaiting_payment" and "abandoned" bracket the

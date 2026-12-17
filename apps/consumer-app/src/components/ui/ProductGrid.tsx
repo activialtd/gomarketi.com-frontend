@@ -1,57 +1,51 @@
 import React from "react";
-import { View, ActivityIndicator, FlatList, StyleSheet } from "react-native";
+import { View, StyleSheet, useWindowDimensions } from "react-native";
 import { ProductCard } from "./ProductCard";
+import { ProductCardSkeleton } from "./Skeleton";
 import { Product } from "../../lib/types";
-import { color, space } from "../../theme/tokens";
+import { space } from "../../theme/tokens";
+
+const GAP = 12;
+
+/** Card width for a two-column grid inside the screen's side gutters. */
+export function useGridCardWidth(gutter: number = space.gutter) {
+  const { width } = useWindowDimensions();
+  return Math.floor((width - gutter * 2 - GAP) / 2);
+}
 
 /**
- * Uniform two-column product grid — the default results layout for
- * cross-vendor search (as opposed to ProductCoverflow's horizontal fan,
- * used for a single store's own catalog). onEndReached/hasMore follow the
- * same prefetch-ahead pagination as StoreDetailScreen.tsx.
+ * Two-column product grid. Plain Views rather than a FlatList, so it can sit
+ * inside a screen's own ScrollView; `skeletons` draws placeholders of the
+ * same shape while the first page loads.
  */
 export function ProductGrid({
   products,
   onAdd,
   onOpen,
-  onEndReached,
-  loadingMore,
+  skeletons = 0,
+  showVendor = true,
+  gutter,
 }: {
   products: Product[];
-  onAdd: (p: Product) => void;
-  onOpen: (p: Product) => void;
-  onEndReached?: () => void;
-  loadingMore?: boolean;
+  onAdd?: (p: Product) => void;
+  onOpen?: (p: Product) => void;
+  skeletons?: number;
+  showVendor?: boolean;
+  gutter?: number;
 }) {
+  const w = useGridCardWidth(gutter);
   return (
-    <FlatList
-      data={products}
-      keyExtractor={(p) => p.id}
-      numColumns={2}
-      scrollEnabled={false}
-      columnWrapperStyle={s.row}
-      contentContainerStyle={s.list}
-      renderItem={({ item }) => (
-        <View style={s.cell}>
-          <ProductCard product={item} onAdd={onAdd} onOpen={onOpen} />
-        </View>
-      )}
-      onEndReached={onEndReached}
-      onEndReachedThreshold={0.5}
-      ListFooterComponent={
-        loadingMore ? (
-          <View style={s.footer}>
-            <ActivityIndicator color={color.primary} size="small" />
-          </View>
-        ) : null
-      }
-    />
+    <View style={s.grid}>
+      {products.map((p, i) => (
+        <ProductCard key={p.id} product={p} width={w} index={i} onAdd={onAdd} onOpen={onOpen} showVendor={showVendor} />
+      ))}
+      {Array.from({ length: skeletons }).map((_, i) => (
+        <ProductCardSkeleton key={`sk${i}`} width={w} />
+      ))}
+    </View>
   );
 }
 
 const s = StyleSheet.create({
-  list: { gap: space.md },
-  row: { gap: space.md },
-  cell: { flex: 1 },
-  footer: { paddingVertical: space.lg, alignItems: "center" },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: GAP },
 });

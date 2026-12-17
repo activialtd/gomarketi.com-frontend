@@ -13,7 +13,8 @@ export type ScreenName =
   | "store"
   | "markets"
   | "marketDetail"
-  | "offers";
+  | "offers"
+  | "search";
 
 // Added 'id' here so the navigator can track unique stack entries
 export type Route = {
@@ -25,8 +26,10 @@ export type Route = {
 export type Nav = {
   push: (name: ScreenName, params?: Record<string, any>) => void;
   pop: () => void;
-  reset: (name: ScreenName) => void;
+  reset: (name: ScreenName, params?: Record<string, any>) => void;
   current: Route;
+  /** There is a screen under this one to go back to. */
+  canGoBack: boolean;
 };
 
 export const NavContext = createContext<Nav | undefined>(undefined);
@@ -36,3 +39,6 @@ export function useNav() {
   if (!ctx) throw new Error("useNav must be used inside AppNavigator");
   return ctx;
 }
+
+/** Screens that are tabs: reached from the tab bar, each the root of its stack. */
+export const TAB_SCREENS: ScreenName[] = ["home", "markets", "orders", "cart", "profile"];

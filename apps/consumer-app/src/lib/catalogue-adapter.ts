@@ -1,4 +1,4 @@
-import { CatalogueProduct, StoreResult } from "./api-client";
+import { CatalogueProduct, StoreResult, VendorResult } from "./api-client";
 import { Product } from "./types";
 import { categoryMeta } from "./store-category";
 
@@ -48,4 +48,20 @@ export function catalogueProductsToAppProducts(
     out.push(catalogueProductToAppProduct(p, store));
   }
   return out;
+}
+
+/** A search-result vendor as the StoreResult the store screen takes. */
+export function vendorToStore(v: VendorResult): StoreResult {
+  return {
+    id: v.id,
+    name: v.name,
+    slug: v.slug,
+    category: v.category,
+    tagline: v.tagline,
+    logo_url: v.logo_url,
+    city: v.city,
+    state: v.state,
+    market_id: v.market_id,
+    market_name: v.market_name,
+  };
 }

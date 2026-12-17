@@ -1,121 +1,112 @@
-import React, { useState } from "react";
-import { View, Text, Pressable, Image, StyleSheet } from "react-native";
+import React from "react";
+import { View, Text, Pressable, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { MotiView } from "moti";
 import { Product } from "../../lib/types";
 import { formatKobo } from "../../lib/order-status";
-import { NegotiableBadge } from "./NegotiableBadge";
-import { color, type, space, tint, HIT } from "../../theme/tokens";
+import { SmoothImage } from "./SmoothImage";
+import { color, soft, HIT } from "../../theme/tokens";
 
+/**
+ * The one product card: square photo, name, vendor, price and a quick add.
+ * `width` is set by the grid so two cards always fill a row evenly.
+ */
 export function ProductCard({
   product,
+  width,
+  index = 0,
   onAdd,
   onOpen,
+  showVendor = true,
 }: {
   product: Product;
+  width?: number;
+  index?: number;
   onAdd?: (p: Product) => void;
   onOpen?: (p: Product) => void;
+  showVendor?: boolean;
 }) {
-  const [imgFailed, setImgFailed] = useState(false);
-  const cover = product.images[0];
-  const showImage = !!cover && !imgFailed;
-
   return (
-    <Pressable
-      onPress={() => onOpen?.(product)}
-      accessibilityRole="button"
-      accessibilityLabel={`View ${product.name} by ${product.vendor}`}
+    <MotiView
+      from={{ opacity: 0, translateY: 12 }}
+      animate={{ opacity: 1, translateY: 0 }}
+      transition={{ type: "timing", duration: 360, delay: Math.min(index, 6) * 50 }}
+      style={width ? { width } : undefined}
     >
-      <View style={s.card}>
-        <View style={[s.slot, { backgroundColor: tint[product.tint] }]}>
-          {showImage ? (
-            <Image
-              source={{ uri: cover }}
-              style={StyleSheet.absoluteFill}
-              resizeMode="cover"
-              onError={() => setImgFailed(true)}
-            />
-          ) : (
-            <Ionicons name={product.icon} size={36} color={color.ink} />
-          )}
-          {product.images.length > 1 && showImage && (
-            <View style={s.count}>
-              <Ionicons name="images-outline" size={11} color={color.onInk} />
-              <Text style={s.countText}>{product.images.length}</Text>
+      <Pressable
+        onPress={() => onOpen?.(product)}
+        accessibilityRole="button"
+        accessibilityLabel={`${product.name}, ${formatKobo(product.priceKobo)}, from ${product.vendor}`}
+        style={({ pressed }) => [s.card, pressed && s.pressed]}
+      >
+        <View>
+          <SmoothImage
+            uri={product.images[0]}
+            fallbackIcon={product.icon}
+            style={s.photo}
+          />
+          {product.isNegotiable && (
+            <View style={s.tag}>
+              <Text style={s.tagText}>Negotiable</Text>
             </View>
           )}
         </View>
-
         <View style={s.meta}>
-          <Text numberOfLines={1} style={s.name}>
-            {product.name}
+          <Text numberOfLines={2} style={s.name}>
+            {product.name.trim()}
           </Text>
-          <Text numberOfLines={1} style={[type.meta, { marginTop: 2 }]}>
-            {product.vendor}
-          </Text>
-          <View style={{ marginTop: 6 }}>
-            <NegotiableBadge negotiable={product.isNegotiable} />
-          </View>
-
+          {showVendor && (
+            <Text numberOfLines={1} style={s.vendor}>
+              {product.vendor}
+            </Text>
+          )}
           <View style={s.row}>
-            <Text style={s.price}>{formatKobo(product.priceKobo)}</Text>
-            <Pressable
-              onPress={() => onAdd?.(product)}
-              hitSlop={HIT}
-              accessibilityRole="button"
-              accessibilityLabel={`Add ${product.name} to cart`}
-            >
-              <View style={s.add}>
-                <Ionicons name="add" size={18} color={color.onInk} />
-              </View>
-            </Pressable>
+            <Text style={s.price} numberOfLines={1} adjustsFontSizeToFit>
+              {formatKobo(product.priceKobo)}
+            </Text>
+            {onAdd && (
+              <Pressable
+                onPress={() => onAdd(product)}
+                hitSlop={HIT}
+                accessibilityRole="button"
+                accessibilityLabel={`Add ${product.name} to cart`}
+                style={({ pressed }) => [s.add, pressed && { transform: [{ scale: 0.9 }] }]}
+              >
+                <Ionicons name="add" size={20} color={color.onInk} />
+              </Pressable>
+            )}
           </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+    </MotiView>
   );
 }
 
 const s = StyleSheet.create({
-  card: {
-    borderRadius: 20,
-    backgroundColor: color.card,
-    borderWidth: 1,
-    borderColor: color.line,
-    overflow: "hidden",
-  },
-  slot: {
-    height: 120,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  count: {
+  card: { borderRadius: 20, backgroundColor: color.card, padding: 8, ...soft(2) },
+  pressed: { transform: [{ scale: 0.98 }], opacity: 0.95 },
+  photo: { width: "100%", aspectRatio: 1, borderRadius: 14 },
+  tag: {
     position: "absolute",
-    right: 8,
-    bottom: 8,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    backgroundColor: "rgba(10,46,26,0.75)",
-    borderRadius: 999,
+    left: 8,
+    top: 8,
+    height: 22,
     paddingHorizontal: 8,
-    paddingVertical: 4,
+    borderRadius: 11,
+    backgroundColor: "rgba(255,255,255,0.94)",
+    justifyContent: "center",
   },
-  countText: { fontFamily: "Jakarta_600", fontSize: 10, color: color.onInk },
-  meta: { padding: space.md },
-  name: { fontFamily: "Jakarta_600", fontSize: 14, color: color.text },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: space.sm,
-  },
-  price: { fontFamily: "Jakarta_700", fontSize: 15, color: color.text },
+  tagText: { fontFamily: "Jakarta_700", fontSize: 11, color: color.limeText },
+  meta: { paddingHorizontal: 4, paddingTop: 10, paddingBottom: 4 },
+  name: { fontFamily: "Jakarta_600", fontSize: 14, lineHeight: 19, color: color.text, minHeight: 38 },
+  vendor: { fontFamily: "Jakarta_400", fontSize: 12, color: color.textMuted, marginTop: 3 },
+  row: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, gap: 6 },
+  price: { flex: 1, fontFamily: "Fredoka_600", fontSize: 17, color: color.ink },
   add: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: color.accent,
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    backgroundColor: color.ink,
     alignItems: "center",
     justifyContent: "center",
   },
