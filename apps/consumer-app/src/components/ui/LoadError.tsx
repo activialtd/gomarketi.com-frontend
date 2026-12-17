@@ -1,11 +1,10 @@
 import React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { color, type, space } from "../../theme/tokens";
+import { ErrorState } from "./StateView";
+import { NetworkError } from "../../lib/api-client";
 
 /**
- * What a list shows when its fetch fails — a reason and a way to try again,
- * rather than an endless skeleton or an "empty" that isn't true.
+ * What a list shows when its fetch fails. Kept for existing callers that
+ * pass a message string; new code should use ErrorState with the error.
  */
 export function LoadError({
   title = "Couldn't load this",
@@ -16,34 +15,6 @@ export function LoadError({
   message?: string | null;
   onRetry?: () => void;
 }) {
-  return (
-    <View style={s.wrap}>
-      <Ionicons
-        name="cloud-offline-outline"
-        size={40}
-        color={color.textFaint}
-      />
-      <Text style={[type.label, s.title]}>{title}</Text>
-      {!!message && <Text style={[type.body, s.msg]}>{message}</Text>}
-      {onRetry && (
-        <Pressable onPress={onRetry} style={s.retry} accessibilityRole="button">
-          <Text style={s.retryText}>Try again</Text>
-        </Pressable>
-      )}
-    </View>
-  );
+  const err = message === "network" ? new NetworkError() : undefined;
+  return <ErrorState error={err} title={title} onRetry={onRetry} style={{ marginTop: 24 }} />;
 }
-
-const s = StyleSheet.create({
-  wrap: { alignItems: "center", paddingTop: 48, paddingHorizontal: space.lg },
-  title: { fontFamily: "Jakarta_600", marginTop: space.md },
-  msg: { marginTop: 4, textAlign: "center" },
-  retry: {
-    marginTop: space.md,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    backgroundColor: color.line,
-    borderRadius: 100,
-  },
-  retryText: { ...type.meta, fontFamily: "Jakarta_600", color: color.ink },
-});

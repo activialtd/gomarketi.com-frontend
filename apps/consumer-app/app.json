@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Wojalo",
+    "name": "Woja",
     "slug": "gomarketi",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,9 @@
       "bundleIdentifier": "com.wojalo.app",
       "config": {
         "googleMapsApiKey": "AIzaSyD19FDbBgohT6OLpB21MkyGGa6RWrpkTn4"
+      },
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Woja uses your location to show the markets and vendors closest to you and to work out delivery to your door."
       }
     },
     "android": {
@@ -37,13 +40,13 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Wojalo uses your location to show nearby vendors and deliver to your door."
+          "locationWhenInUsePermission": "Woja uses your location to show the markets and vendors closest to you and to work out delivery to your door."
         }
       ],
       [
         "expo-av",
         {
-          "microphonePermission": "Wojalo uses your microphone for voice search."
+          "microphonePermission": "Woja uses your microphone so you can search by voice."
         }
       ]
     ],

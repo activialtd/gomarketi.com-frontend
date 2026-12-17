@@ -1,31 +1,36 @@
 /**
- * Wojalo tokens — single source of truth. No hex outside this file.
+ * Woja tokens — single source of truth. No hex outside this file.
  * Canonical names first; component aliases derived below them.
  */
 
 const brand = {
-  primary: "#239452", // primary actions
-  primaryDark: "#1e8f4d", // pressed state
-  secondary: "#0a4d2a", // deep forest — display type
-  accent: "#22c55e", // mic, active dot
+  // Woja greens, taken from the logo: deep forest for type and primary
+  // actions, lime for highlights.
+  primary: "#0E3B21", // primary actions
+  primaryDark: "#082814", // pressed state
+  secondary: "#0E3B21", // display type
+  accent: "#0E3B21", // filled icon buttons (white icon on top)
 
   background: "#ffffff",
-  surface: "#f0faf3", // mint panels
-  foreground: "#1c1c1c",
-  muted: "#3d6b4f", // body copy
-  border: "#e2e8f0",
-  input: "#f1f5f9",
-  ring: "#1a7a42",
+  surface: "#F3F6F0", // soft inset panels
+  foreground: "#0E3B21",
+  muted: "#5E6B60", // body copy
+  border: "#E6EBE2",
+  input: "#F3F6F0",
+  ring: "#7CC40F",
 
   onPrimary: "#ffffff",
 
-  danger: "#dc2626", // form/auth error text
+  danger: "#C2402F", // form/auth error text
 
-  // ---- cartoon accent pops — bright, saturated, used sparingly ----
-  sunshine: "#FFC93C", // badges, sparkle accents
-  coral: "#FF6B5E", // playful highlights, mic ring
-  sky: "#3EC1F3", // secondary accent pop
-  ink900: "#0A2E1A", // hard "sticker" shadow colour
+  // ---- brand accents, from the logo and the basket ----
+  lime: "#7CC40F",
+  limeSoft: "#EEF7E0",
+  limeText: "#3F7A06", // lime-family text that passes contrast on white
+  sunshine: "#F5C04A",
+  coral: "#D9493C",
+  sky: "#3EC1F3",
+  ink900: "#0E3B21",
 } as const;
 
 export const color = {
@@ -33,32 +38,40 @@ export const color = {
 
   // ---- aliases used by screens/components ----
   ink: brand.secondary, // dark CTA fills, icons on light
-  canvas: "#F4F6F4", // app background (off-white)
+  canvas: "#F7F8F4", // app background (soft off-white)
   card: brand.background, // white cards
-  panel: brand.surface, // inset/mint surfaces
+  panel: brand.surface, // inset surfaces
   text: brand.foreground,
-  textMuted: "#6E766F",
-  textFaint: "#9AA39B",
+  textMuted: "#5E6B60",
+  textFaint: "#8A958C",
   line: brand.border, // hairline borders
-  lineStrong: "#D3D9D4",
+  lineStrong: "#D5DDD1",
   onInk: brand.onPrimary, // text/icon on dark green
+  skeleton: "#ECF0E8",
+  skeletonHi: "#F6F8F3",
+  dangerSoft: "#FDF0EE",
 } as const;
 
 /**
- * "Sticker" look: thick border + hard offset shadow (no blur) instead of a
- * soft drop shadow — the cartoon signature applied to cards/buttons/chips
- * that should feel poppy and tactile rather than flat/corporate.
+ * Soft elevation for cards and floating controls. `level` 1–6: higher
+ * floats further. No borders, no hard offsets — the app should feel calm.
  */
-export function stickerShadow(borderColor: string = color.ink900, offset = 4) {
+export function soft(level = 2) {
   return {
-    borderWidth: 2.5,
-    borderColor,
-    shadowColor: borderColor,
-    shadowOffset: { width: offset, height: offset },
-    shadowOpacity: 1,
-    shadowRadius: 0,
-    elevation: offset,
+    shadowColor: "#0E3B21",
+    shadowOffset: { width: 0, height: Math.round(level * 1.5) },
+    shadowOpacity: 0.06 + level * 0.012,
+    shadowRadius: level * 4,
+    elevation: Math.min(level + 1, 8),
   } as const;
+}
+
+/**
+ * Kept for older screens: once a hard "sticker" border + offset shadow, now
+ * the same soft elevation as everything else.
+ */
+export function stickerShadow(_borderColor: string = color.ink900, offset = 4) {
+  return soft(Math.max(1, Math.round(offset / 1.5)));
 }
 
 /** Category tints for product image slots — low saturation, calm wall. */

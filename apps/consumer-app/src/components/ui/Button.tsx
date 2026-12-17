@@ -1,6 +1,6 @@
 import React from "react";
-import { Text, Pressable, ActivityIndicator, View, StyleSheet, ViewStyle } from "react-native";
-import { color, type } from "../../theme/tokens";
+import { Text, Pressable, ActivityIndicator, View, StyleSheet, ViewStyle, StyleProp } from "react-native";
+import { color } from "../../theme/tokens";
 
 /**
  * All visual styling lives on a plain inner View with STATIC styles —
@@ -16,12 +16,13 @@ export function Button({
 }: {
   label: string;
   onPress?: () => void;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "outline";
   loading?: boolean;
   disabled?: boolean;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }) {
   const isDisabled = disabled || loading;
+  const primary = variant === "primary";
 
   return (
     <Pressable
@@ -32,35 +33,37 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       style={style}
     >
-      <View
-        style={[
-          s.base,
-          variant === "primary" ? s.primary : s.secondary,
-          variant === "primary" && isDisabled && s.primaryDisabled,
-        ]}
-      >
-        {loading ? (
-          <ActivityIndicator color={variant === "primary" ? color.onInk : color.ink} />
-        ) : (
-          <Text style={[s.label, { color: variant === "primary" ? color.onInk : color.text }]}>
-            {label}
-          </Text>
-        )}
-      </View>
+      {({ pressed }) => (
+        <View
+          style={[
+            s.base,
+            primary ? s.primary : s.secondary,
+            primary && isDisabled && s.primaryDisabled,
+            pressed && !isDisabled && s.pressed,
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator color={primary ? color.onInk : color.ink} />
+          ) : (
+            <Text style={[s.label, { color: primary ? color.onInk : color.text }]}>{label}</Text>
+          )}
+        </View>
+      )}
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
   base: {
-    height: 56,
-    borderRadius: 28,
+    height: 54,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 24,
   },
   primary: { backgroundColor: color.ink },
-  primaryDisabled: { backgroundColor: "#9DB8A7" },
-  secondary: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.lineStrong },
+  primaryDisabled: { backgroundColor: "#A9BDB0" },
+  secondary: { backgroundColor: color.card, borderWidth: 1.5, borderColor: color.line },
+  pressed: { opacity: 0.85, transform: [{ scale: 0.985 }] },
   label: { fontFamily: "Jakarta_600", fontSize: 16 },
 });

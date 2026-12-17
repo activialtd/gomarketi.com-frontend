@@ -3,7 +3,10 @@ import type { OrderResp, OrderStatus } from "./api-client";
 // Every amount in the app is integer kobo, straight from the API — this is
 // the one kobo -> Naira formatter for orders, cart, products and offers.
 export function formatKobo(kobo: number): string {
-  return `₦${Math.round(kobo / 100).toLocaleString()}`;
+  // Grouped by hand: toLocaleString's separators differ between engines.
+  const naira = Math.round(kobo / 100);
+  const sign = naira < 0 ? "-" : "";
+  return `${sign}₦${String(Math.abs(naira)).replace(/\B(?=(\d{3})+(?!\d))/g, ",")}`;
 }
 
 // The real hub-and-spoke lifecycle, in customer-facing language — see
@@ -14,7 +17,7 @@ export type StatusStep = { key: OrderStatus; label: string; icon: string };
 
 export const STATUS_STEPS: StatusStep[] = [
   { key: "confirmed", label: "Confirmed", icon: "checkmark-circle" },
-  { key: "at_hub", label: "At Wojalo hub", icon: "business" },
+  { key: "at_hub", label: "At Woja hub", icon: "business" },
   { key: "shipped", label: "Out for delivery", icon: "bicycle" },
   { key: "delivered", label: "Delivered", icon: "home" },
 ];
@@ -54,7 +57,7 @@ export type BatchSummary = {
 };
 
 // A batch is only as far along as its least-advanced (non-cancelled) order —
-// Wojalo dispatches vendors together, so the honest customer-facing
+// Woja dispatches vendors together, so the honest customer-facing
 // status is "what's the slowest part of my order doing".
 export function summarizeBatch(orders: OrderResp[]): BatchSummary {
   const live = orders.filter((o) => o.status !== "cancelled");

@@ -1,178 +1,92 @@
 import React, { useEffect } from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { MotiView, MotiText } from "moti";
+import { View, Text, Image, StyleSheet, useWindowDimensions } from "react-native";
+import { MotiView } from "moti";
 import { Easing } from "react-native-reanimated";
-import { color, radius, space, stickerShadow } from "../theme/tokens";
+import { color } from "../theme/tokens";
 
-const DOTS = [0, 1, 2];
-const BLOBS = [
-  { bg: color.sunshine, size: 60, top: "18%", left: "14%", delay: 0 },
-  { bg: color.coral, size: 46, top: "68%", left: "78%", delay: 250 },
-  { bg: color.sky, size: 38, top: "72%", left: "12%", delay: 500 },
-] as const;
+const LOGO = require("../../assets/woja-logo.png");
+// The native splash (assets/splash.png, "contain" on white) draws the logo
+// at this share of the screen width. Matching it means the hand-over from
+// the native splash to this one is invisible: same logo, same place.
+const LOGO_SHARE = 751 / 1242;
+const LOGO_ASPECT = 420 / 751;
+const HOLD_MS = 2600;
 
-/** Brand hold — the mark wiggles and bounces like a little character, not a static logo. */
+/**
+ * Brand hold. Picks up exactly where the native splash leaves off, then
+ * lets the logo breathe while a soft glow and a quiet loader come in.
+ */
 export function SplashScreen({ onDone }: { onDone: () => void }) {
+  const { width } = useWindowDimensions();
+  const logoW = width * LOGO_SHARE;
+
   useEffect(() => {
-    const t = setTimeout(onDone, 1700);
+    const t = setTimeout(onDone, HOLD_MS);
     return () => clearTimeout(t);
   }, []);
 
   return (
     <View style={s.root}>
-      {/* floating colour pops, drifting slowly in the background */}
-      {BLOBS.map((b, i) => (
-        <MotiView
-          key={i}
-          from={{ translateY: 0, opacity: 0 }}
-          animate={{ translateY: -18, opacity: 0.85 }}
-          transition={{
-            type: "timing",
-            duration: 1800,
-            delay: b.delay,
-            loop: true,
-            repeatReverse: true,
-          }}
-          style={[
-            s.blob,
-            {
-              backgroundColor: b.bg,
-              width: b.size,
-              height: b.size,
-              borderRadius: b.size / 2,
-              top: b.top as any,
-              left: b.left as any,
-            },
-          ]}
-        />
-      ))}
-
-      <View style={s.markWrap}>
-        {/* breathing halo behind the mark */}
-        <MotiView
-          from={{ scale: 0.9, opacity: 0.35 }}
-          animate={{ scale: 1.4, opacity: 0 }}
-          transition={{
-            type: "timing",
-            duration: 1600,
-            easing: Easing.out(Easing.ease),
-            loop: true,
-          }}
-          style={s.halo}
-        />
-
-        {/* the mark itself: springs in, then wiggles + bounces continuously like a character */}
-        <MotiView
-          from={{ scale: 0.4, opacity: 0, rotate: "-18deg" }}
-          animate={{ scale: 1, opacity: 1, rotate: "0deg" }}
-          transition={{ type: "spring", damping: 8, mass: 0.6, delay: 80 }}
-        >
-          <MotiView
-            from={{ rotate: "-7deg" }}
-            animate={{ rotate: "7deg" }}
-            transition={{
-              type: "timing",
-              duration: 900,
-              delay: 700,
-              loop: true,
-              repeatReverse: true,
-              easing: Easing.inOut(Easing.ease),
-            }}
-            style={[s.mark, stickerShadow(color.ink900, 5)]}
-          >
-            <Ionicons name="bag-handle-outline" size={38} color={color.onPrimary} />
-          </MotiView>
-        </MotiView>
-
-        {/* sparkle badge, bouncing on its own beat */}
-        <MotiView
-          from={{ scale: 0.6, translateY: 0 }}
-          animate={{ scale: 1, translateY: -6 }}
-          transition={{
-            type: "timing",
-            duration: 550,
-            delay: 900,
-            loop: true,
-            repeatReverse: true,
-          }}
-          style={[s.sparkle, stickerShadow(color.ink900, 3)]}
-        >
-          <Ionicons name="sparkles" size={16} color={color.foreground} />
-        </MotiView>
-      </View>
-
-      <MotiText
-        from={{ opacity: 0, translateY: 14 }}
-        animate={{ opacity: 1, translateY: 0 }}
-        transition={{ type: "timing", duration: 450, delay: 420 }}
-        style={s.word}
+      <MotiView
+        from={{ opacity: 0, scale: 0.6 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "timing", duration: 1400, easing: Easing.out(Easing.cubic) }}
+        style={[s.glow, { width: width * 1.1, height: width * 1.1, borderRadius: width * 0.55 }]}
+      />
+      <MotiView
+        from={{ scale: 1 }}
+        animate={{ scale: 1.035 }}
+        transition={{
+          type: "timing",
+          duration: 1300,
+          delay: 200,
+          easing: Easing.inOut(Easing.sin),
+          loop: true,
+          repeatReverse: true,
+        }}
       >
-        Wojalo
-      </MotiText>
+        <Image
+          source={LOGO}
+          style={{ width: logoW, height: logoW * LOGO_ASPECT }}
+          resizeMode="contain"
+          accessibilityLabel="Woja, enter the market"
+        />
+      </MotiView>
 
-      <View style={s.dots}>
-        {DOTS.map((i) => (
-          <MotiView
-            key={i}
-            from={{ opacity: 0.25, scale: 0.7 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{
-              type: "timing",
-              duration: 500,
-              delay: 700 + i * 140,
-              loop: true,
-              repeatReverse: true,
-            }}
-            style={[s.dot, { backgroundColor: [color.coral, color.sunshine, color.sky][i] }]}
-          />
-        ))}
-      </View>
+      <MotiView
+        from={{ opacity: 0, translateY: 8 }}
+        animate={{ opacity: 1, translateY: 0 }}
+        transition={{ type: "timing", duration: 700, delay: 700 }}
+        style={s.footer}
+      >
+        <View style={s.dots}>
+          {[0, 1, 2].map((i) => (
+            <MotiView
+              key={i}
+              from={{ opacity: 0.25, scale: 0.75 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{
+                type: "timing",
+                duration: 600,
+                delay: 900 + i * 180,
+                loop: true,
+                repeatReverse: true,
+              }}
+              style={s.dot}
+            />
+          ))}
+        </View>
+        <Text style={s.tag}>Every market in Lagos, in your pocket</Text>
+      </MotiView>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.background, alignItems: "center", justifyContent: "center" },
-  blob: { position: "absolute" },
-  markWrap: { alignItems: "center", justifyContent: "center" },
-  halo: {
-    position: "absolute",
-    width: 104,
-    height: 104,
-    borderRadius: 52,
-    backgroundColor: color.accent,
-  },
-  mark: {
-    width: 76,
-    height: 76,
-    borderRadius: radius.card,
-    backgroundColor: color.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  sparkle: {
-    position: "absolute",
-    top: -8,
-    right: -8,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: color.sunshine,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  word: {
-    fontFamily: "Fredoka_600",
-    fontSize: 24,
-    color: color.foreground,
-    marginTop: space.lg,
-    letterSpacing: -0.2,
-  },
-  dots: { flexDirection: "row", gap: 8, marginTop: 32 },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
+  root: { flex: 1, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center" },
+  glow: { position: "absolute", backgroundColor: "#F2F9E8" },
+  footer: { position: "absolute", bottom: 90, alignItems: "center", gap: 14 },
+  dots: { flexDirection: "row", gap: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: color.lime },
+  tag: { fontFamily: "Jakarta_500", fontSize: 12, color: color.textMuted, letterSpacing: 0.2 },
 });
